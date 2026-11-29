@@ -66,4 +66,13 @@ void main() {
 
     expect(mapAuthError(original), same(original));
   });
+
+    test('otp_expired maps to invalidCode', () {
+    final error = supabase.AuthException(
+      'Token has expired or is invalid',
+      code: 'otp_expired',
+    );
+
+    expect(mapAuthError(error), _authFailure(AuthFailure.invalidCode));
+  });
 }

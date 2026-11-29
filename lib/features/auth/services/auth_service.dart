@@ -43,6 +43,26 @@ class AuthService {
     });
   }
 
+    Future<AppUser> verifyEmailCode({
+    required String email,
+    required String code,
+  }) {
+    return _run(() async {
+      final response = await _auth.verifyOTP(
+        type: supabase.OtpType.signup,
+        email: email,
+        token: code,
+      );
+      return _requireUser(response.user);
+    });
+  }
+
+  Future<void> resendVerificationCode({required String email}) {
+    return _run(() async {
+      await _auth.resend(type: supabase.OtpType.signup, email: email);
+    });
+  }
+
   Future<void> signOut() {
     return _run(() => _auth.signOut());
   }

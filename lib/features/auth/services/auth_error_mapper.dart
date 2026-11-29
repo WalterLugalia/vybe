@@ -46,6 +46,9 @@ AuthFailure _failureFor(supabase.AuthException error) {
   if (code == 'signup_disabled') {
     return AuthFailure.signUpDisabled;
   }
+    if (code == 'otp_expired' || message.contains('token has expired')) {
+    return AuthFailure.invalidCode;
+  }
   return AuthFailure.unknown;
 }
 
@@ -69,6 +72,8 @@ String _messageFor(AuthFailure failure) {
     AuthFailure.tooManyRequests =>
       'Too many attempts. Please wait a moment and try again.',
     AuthFailure.signUpDisabled => 'Sign up is not available right now.',
+      AuthFailure.invalidCode =>
+      'That code is wrong or has expired. Request a new one.',  
     AuthFailure.unknown =>
       'Could not complete authentication. Please try again.',
   };

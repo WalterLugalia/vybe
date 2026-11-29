@@ -4,4 +4,5 @@ abstract final class RouteNames {
   static const String welcome = 'welcome';
   static const String signIn = 'signIn';
   static const String signUp = 'signUp';
+  static const String verifyEmail = 'verifyEmail';
 }

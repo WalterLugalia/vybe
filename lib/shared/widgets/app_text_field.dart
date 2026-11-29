@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
@@ -14,6 +15,7 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.keyboardType,
     this.textInputAction,
+    this.inputFormatters,
     this.autofillHints,
     this.onSubmitted,
   });
@@ -26,6 +28,7 @@ class AppTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
 
@@ -38,6 +41,7 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
+      inputFormatters: inputFormatters,
       autofillHints: autofillHints,
       onFieldSubmitted: onSubmitted,
       autocorrect: autocorrect && !obscureText,

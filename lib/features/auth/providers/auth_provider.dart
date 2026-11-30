@@ -93,6 +93,10 @@ class AuthNotifier extends Notifier<AuthState> {
     await _run(() => _repository.resendVerificationCode(email: email));
   }
 
+  Future<void> requestPasswordReset(String email) {
+    return _run(() => _repository.requestPasswordReset(email: email));
+  }
+
   Future<void> signOut() {
     return _run(_repository.signOut);
   }

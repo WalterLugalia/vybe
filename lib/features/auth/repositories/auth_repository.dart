@@ -42,5 +42,9 @@ class AuthRepository {
     return _service.resendVerificationCode(email: email);
   }
 
+  Future<void> requestPasswordReset({required String email}) {
+    return _service.requestPasswordReset(email: email);
+  }
+
   Future<void> signOut() => _service.signOut();
 }

@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import '../../../core/constants/auth_constants.dart';
 
 import '../models/app_user.dart';
 import 'auth_error_mapper.dart';
@@ -60,6 +61,16 @@ class AuthService {
   Future<void> resendVerificationCode({required String email}) {
     return _run(() async {
       await _auth.resend(type: supabase.OtpType.signup, email: email);
+    });
+  }
+
+
+  Future<void> requestPasswordReset({required String email}){
+    return _run(() async {
+      await _auth.resetPasswordForEmail(
+        email,
+        redirectTo: AuthConstants.passwordResetRedirect,
+      );
     });
   }
 

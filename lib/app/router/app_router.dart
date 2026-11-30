@@ -8,6 +8,7 @@ import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/auth/screens/verify_email_screen.dart';
+import '../../features/auth/screens/forgot_password_screen.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 
@@ -45,6 +46,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.verifyEmail,
         name: RouteNames.verifyEmail,
         builder: (context, state) => const VerifyEmailScreen(),
+      ),
+            GoRoute(
+        path: RoutePaths.forgotPassword,
+        name: RouteNames.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
     ],
   );

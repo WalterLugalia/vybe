@@ -29,6 +29,7 @@ class _FakeAuthRepository implements AuthRepository {
   bool requiresVerification = false;
   String? lastCodeChecked;
   String? lastCodeSentTo;
+  String? lastResetEmail;
   final StreamController<AppUser?> controller =
       StreamController<AppUser?>.broadcast();
 
@@ -92,6 +93,15 @@ class _FakeAuthRepository implements AuthRepository {
       throw error;
     }
     lastCodeSentTo = email;
+  }
+
+    @override
+  Future<void> requestPasswordReset({required String email}) async {
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+    lastResetEmail = email;
   }
 
   @override
@@ -363,4 +373,40 @@ void main() {
 
     expect(fake.lastCodeSentTo, isNull);
   });
+
+    test('requesting a reset sends it to the given email', () async {
+    final fake = _FakeAuthRepository();
+    final container = _containerFor(fake);
+
+    await container
+        .read(authProvider.notifier)
+        .requestPasswordReset('maya@example.com');
+
+    expect(fake.lastResetEmail, 'maya@example.com');
+    expect(container.read(authProvider).error, isNull);
+  });
+
+  test('a failed reset request stores the error', () async {
+    final fake = _FakeAuthRepository()
+      ..failure = const AuthException(
+        failure: AuthFailure.tooManyRequests,
+        message: 'Too many attempts. Please wait a moment and try again.',
+      );
+    final container = _containerFor(fake);
+
+    await container
+        .read(authProvider.notifier)
+        .requestPasswordReset('maya@example.com');
+
+    expect(
+      container.read(authProvider).error,
+      isA<AuthException>().having(
+        (e) => e.failure,
+        'failure',
+        AuthFailure.tooManyRequests,
+      ),
+    );
+  });
+
+  
 }

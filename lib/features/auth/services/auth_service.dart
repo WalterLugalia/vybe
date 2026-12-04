@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import '../../../core/constants/auth_constants.dart';
 
 import '../models/app_user.dart';
 import 'auth_error_mapper.dart';
@@ -40,6 +41,50 @@ class AuthService {
         password: password,
       );
       return _requireUser(response.user);
+    });
+  }
+
+    Future<AppUser> verifyEmailCode({
+    required String email,
+    required String code,
+  }) {
+    return _run(() async {
+      final response = await _auth.verifyOTP(
+        type: supabase.OtpType.signup,
+        email: email,
+        token: code,
+      );
+      return _requireUser(response.user);
+    });
+  }
+
+  Future<void> resendVerificationCode({required String email}) {
+    return _run(() async {
+      await _auth.resend(type: supabase.OtpType.signup, email: email);
+    });
+  }
+
+
+  Future<void> requestPasswordReset({required String email}){
+    return _run(() async {
+      await _auth.resetPasswordForEmail(
+        email,
+        redirectTo: AuthConstants.passwordResetRedirect,
+      );
+    });
+  }
+
+  Stream<void> get passwordRecoveryEvents{
+    return _auth.onAuthStateChange
+    .where(
+      (state) => state.event == supabase.AuthChangeEvent.passwordRecovery,
+    )
+    .map<void>((_) {});
+  }
+
+  Future<void> updatePassword({required String newPassword}) {
+    return _run(()async {
+      await _auth.updateUser(supabase.UserAttributes(password : newPassword));
     });
   }
 

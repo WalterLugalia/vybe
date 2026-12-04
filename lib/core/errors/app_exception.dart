@@ -48,6 +48,9 @@ enum AuthFailure {
   emailNotConfirmed,
   tooManyRequests,
   signUpDisabled,
+  invalidCode,
+  linkExpired,
+  samePassword,
   unknown,
 }
 

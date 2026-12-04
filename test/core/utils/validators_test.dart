@@ -96,4 +96,25 @@ void main() {
       expect(Validators.confirmPassword('password1', 'password1'), isNull);
     });
   });
+
+
+    group('Validators.verificationCode', () {
+    test('rejects null and empty input', () {
+      expect(Validators.verificationCode(null), isNotNull);
+      expect(Validators.verificationCode(''), isNotNull);
+    });
+
+    test('rejects anything that is not exactly 6 digits', () {
+      expect(Validators.verificationCode('12345'), isNotNull);
+      expect(Validators.verificationCode('1234567'), isNotNull);
+      expect(Validators.verificationCode('12a456'), isNotNull);
+    });
+
+    test('accepts 6 digits, including a leading zero', () {
+      expect(Validators.verificationCode('123456'), isNull);
+      expect(Validators.verificationCode('012345'), isNull);
+    });
+  });
+
+
 }

@@ -3,12 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vybe/app/app.dart';
 import 'package:vybe/features/auth/providers/auth_provider.dart';
 import 'package:vybe/features/auth/providers/auth_state.dart';
+import 'package:vybe/features/auth/providers/password_recovery_provider.dart';
 import 'package:vybe/features/onboarding/providers/onboarding_provider.dart';
 import 'package:vybe/features/onboarding/repositories/onboarding_repository.dart';
 
 class _SignedOutNotifier extends AuthNotifier {
   @override
   AuthState build() => const AuthState();
+}
+
+class _IdleRecoveryNotifier extends PasswordRecoveryNotifier {
+  @override
+  bool build() => false;
 }
 
 class _NeverSeenOnboarding implements OnboardingRepository {
@@ -26,6 +32,7 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWith(_SignedOutNotifier.new),
+          passwordRecoveryProvider.overrideWith(_IdleRecoveryNotifier.new),
           onboardingRepositoryProvider.overrideWithValue(
             _NeverSeenOnboarding(),
           ),

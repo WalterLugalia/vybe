@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vybe/features/auth/providers/auth_provider.dart';
 
+import 'package:go_router/go_router.dart';
+import '../../../app/router/route_names.dart';
+import '../providers/pending_verification_provider.dart';
+import '../../../shared/widgets/app_text_button.dart';
+
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -55,6 +60,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final error = authState.error;
+        ref.listen(pendingVerificationProvider, (previous, next) {
+      if (next != null && next != previous) {
+        context.pushNamed(RouteNames.verifyEmail);
+      }
+    });
 
     return Scaffold(
       body: SafeArea(
@@ -131,6 +141,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ),
                       ),
                     ],
+                                        const SizedBox(height: 4),
+                    Center(
+                      child: AppTextButton(
+                        label: 'Forgot password?',
+                        onPressed: () =>
+                            context.pushNamed(RouteNames.forgotPassword),
+                      ),
+                    ),
                   ],
                 ),
               ),

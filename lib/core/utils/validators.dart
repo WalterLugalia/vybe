@@ -3,6 +3,7 @@ abstract final class Validators {
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp _usernamePattern = RegExp(r'^[A-Za-z0-9_]{3,20}$');
+  static final RegExp _codePattern = RegExp(r'^\d{6}$');
 
   static String? email(String? value) {
     final text = value?.trim() ?? '';
@@ -60,4 +61,16 @@ abstract final class Validators {
     }
     return null;
   }
+
+    static String? verificationCode(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) {
+      return 'Enter the 6-digit code.';
+    }
+    if (!_codePattern.hasMatch(text)) {
+      return 'The code must be 6 digits.';
+    }
+    return null;
+  }
+
 }

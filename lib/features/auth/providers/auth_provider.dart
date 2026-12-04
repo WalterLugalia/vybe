@@ -4,6 +4,7 @@ import '../../../core/errors/app_exception.dart';
 import '../repositories/auth_repository.dart';
 import '../services/auth_service.dart';
 import 'auth_state.dart';
+import 'pending_verification_provider.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 
@@ -44,25 +45,70 @@ class AuthNotifier extends Notifier<AuthState> {
     required String fullName,
     required String username,
   }) {
-    return _run(
-      () => _repository.signUp(
+    return _run(() async {
+      final user = await _repository.signUp(
         email: email,
         password: password,
         fullName: fullName,
         username: username,
-      ),
-    );
+      );
+      if (!user.isEmailVerified) {
+        ref.read(pendingVerificationProvider.notifier).begin(email);
+      }
+    });
   }
 
-  Future<void> signIn({required String email, required String password}) {
-    return _run(() => _repository.signIn(email: email, password: password));
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {
+    await _run(() => _repository.signIn(email: email, password: password));
+
+    final error = state.error;
+    if (error is AuthException &&
+        error.failure == AuthFailure.emailNotConfirmed) {
+      ref.read(pendingVerificationProvider.notifier).begin(email);
+    }
+  }
+
+  Future<void> verifyEmail(String code) async {
+    final email = ref.read(pendingVerificationProvider);
+    if (email == null) {
+      return;
+    }
+
+    await _run(() => _repository.verifyEmailCode(email: email, code: code));
+
+    if (state.error == null) {
+      ref.read(pendingVerificationProvider.notifier).clear();
+    }
+  }
+
+  Future<void> resendVerificationCode() async {
+    final email = ref.read(pendingVerificationProvider);
+    if (email == null) {
+      return;
+    }
+
+    await _run(() => _repository.resendVerificationCode(email: email));
+  }
+
+  Future<void> requestPasswordReset(String email) {
+    return _run(() => _repository.requestPasswordReset(email: email));
+  }
+
+    Future<void> completePasswordReset(String newPassword) {
+    return _run(() async {
+      await _repository.updatePassword(newPassword: newPassword);
+      await _repository.signOut();
+    });
   }
 
   Future<void> signOut() {
     return _run(_repository.signOut);
   }
 
-    void clearError() {
+  void clearError() {
     if (state.error == null) {
       return;
     }

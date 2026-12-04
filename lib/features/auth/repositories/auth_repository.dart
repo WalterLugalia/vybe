@@ -46,5 +46,11 @@ class AuthRepository {
     return _service.requestPasswordReset(email: email);
   }
 
+  Stream<void> get passwordRecoveryEvents => _service.passwordRecoveryEvents;
+
+  Future<void> updatePassword({required String newPassword}){
+    return _service.updatePassword(newPassword: newPassword);
+  }
+
   Future<void> signOut() => _service.signOut();
 }

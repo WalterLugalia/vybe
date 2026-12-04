@@ -97,6 +97,13 @@ class AuthNotifier extends Notifier<AuthState> {
     return _run(() => _repository.requestPasswordReset(email: email));
   }
 
+    Future<void> completePasswordReset(String newPassword) {
+    return _run(() async {
+      await _repository.updatePassword(newPassword: newPassword);
+      await _repository.signOut();
+    });
+  }
+
   Future<void> signOut() {
     return _run(_repository.signOut);
   }

@@ -7,6 +7,7 @@ import 'package:vybe/features/auth/models/app_user.dart';
 import 'package:vybe/features/auth/providers/auth_provider.dart';
 import 'package:vybe/features/auth/providers/pending_verification_provider.dart';
 import 'package:vybe/features/auth/repositories/auth_repository.dart';
+import 'package:vybe/features/auth/providers/password_recovery_provider.dart';
 
 const _user = AppUser(
   id: 'user-1',
@@ -32,6 +33,9 @@ class _FakeAuthRepository implements AuthRepository {
   String? lastResetEmail;
   final StreamController<AppUser?> controller =
       StreamController<AppUser?>.broadcast();
+    String? lastNewPassword;
+  final StreamController<void> recoveryController =
+      StreamController<void>.broadcast();
 
   @override
   AppUser? get currentUser => user;
@@ -102,6 +106,18 @@ class _FakeAuthRepository implements AuthRepository {
       throw error;
     }
     lastResetEmail = email;
+  }
+
+    @override
+  Stream<void> get passwordRecoveryEvents => recoveryController.stream;
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+    lastNewPassword = newPassword;
   }
 
   @override
@@ -404,6 +420,66 @@ void main() {
         (e) => e.failure,
         'failure',
         AuthFailure.tooManyRequests,
+      ),
+    );
+  });
+
+
+    test('a password recovery event raises the recovery flag', () async {
+    final fake = _FakeAuthRepository();
+    final container = _containerFor(fake);
+    expect(container.read(passwordRecoveryProvider), isFalse);
+
+    fake.recoveryController.add(null);
+    await pumpEventQueue();
+
+    expect(container.read(passwordRecoveryProvider), isTrue);
+  });
+
+  test('finishing a reset lowers the recovery flag', () async {
+    final fake = _FakeAuthRepository();
+    final container = _containerFor(fake);
+    container.read(passwordRecoveryProvider);
+    fake.recoveryController.add(null);
+    await pumpEventQueue();
+
+    container.read(passwordRecoveryProvider.notifier).finish();
+
+    expect(container.read(passwordRecoveryProvider), isFalse);
+  });
+
+  test('completing a reset saves the password and signs out', () async {
+    final fake = _FakeAuthRepository(user: _user);
+    final container = _containerFor(fake);
+
+    await container
+        .read(authProvider.notifier)
+        .completePasswordReset('newpassword1');
+
+    expect(fake.lastNewPassword, 'newpassword1');
+    expect(container.read(authProvider).isAuthenticated, isFalse);
+    expect(container.read(authProvider).error, isNull);
+  });
+
+  test('a failed reset keeps the user and stores the error', () async {
+    final fake = _FakeAuthRepository(user: _user)
+      ..failure = const AuthException(
+        failure: AuthFailure.linkExpired,
+        message: 'This link has expired. Request a new one.',
+      );
+    final container = _containerFor(fake);
+
+    await container
+        .read(authProvider.notifier)
+        .completePasswordReset('newpassword1');
+
+    expect(container.read(authProvider).isAuthenticated, isTrue);
+    expect(
+      container.read(authProvider).error,
+      isA<AuthException>().having(
+        (e) => e.failure,
+        'failure',
+        AuthFailure.linkExpired,
       ),
     );
   });

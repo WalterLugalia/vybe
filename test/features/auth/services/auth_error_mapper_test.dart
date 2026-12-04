@@ -75,4 +75,19 @@ void main() {
 
     expect(mapAuthError(error), _authFailure(AuthFailure.invalidCode));
   });
+
+    test('a missing session maps to linkExpired', () {
+    final error = supabase.AuthSessionMissingException();
+
+    expect(mapAuthError(error), _authFailure(AuthFailure.linkExpired));
+  });
+
+  test('same_password maps to samePassword', () {
+    final error = supabase.AuthException(
+      'New password should be different from the old password.',
+      code: 'same_password',
+    );
+
+    expect(mapAuthError(error), _authFailure(AuthFailure.samePassword));
+  });
 }

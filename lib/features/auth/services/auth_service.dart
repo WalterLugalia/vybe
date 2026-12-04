@@ -74,6 +74,20 @@ class AuthService {
     });
   }
 
+  Stream<void> get passwordRecoveryEvents{
+    return _auth.onAuthStateChange
+    .where(
+      (state) => state.event == supabase.AuthChangeEvent.passwordRecovery,
+    )
+    .map<void>((_) {});
+  }
+
+  Future<void> updatePassword({required String newPassword}) {
+    return _run(()async {
+      await _auth.updateUser(supabase.UserAttributes(password : newPassword));
+    });
+  }
+
   Future<void> signOut() {
     return _run(() => _auth.signOut());
   }

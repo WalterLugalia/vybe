@@ -12,9 +12,13 @@ AppException mapAuthError(Object error) {
   if (error is supabase.AuthWeakPasswordException) {
     return _failure(AuthFailure.weakPassword, error);
   }
+  if(error is supabase.AuthSessionMissingException){
+    return _failure(AuthFailure.linkExpired, error);
+  }
   if (error is supabase.AuthException) {
     return _failure(_failureFor(error), error);
   }
+  
   return UnknownException(cause: error);
 }
 
@@ -49,6 +53,10 @@ AuthFailure _failureFor(supabase.AuthException error) {
     if (code == 'otp_expired' || message.contains('token has expired')) {
     return AuthFailure.invalidCode;
   }
+  if(code == 'same_password' || 
+  message.contains('different from old password')){
+    return AuthFailure.samePassword;
+  }
   return AuthFailure.unknown;
 }
 
@@ -73,7 +81,11 @@ String _messageFor(AuthFailure failure) {
       'Too many attempts. Please wait a moment and try again.',
     AuthFailure.signUpDisabled => 'Sign up is not available right now.',
       AuthFailure.invalidCode =>
-      'That code is wrong or has expired. Request a new one.',  
+      'That code is wrong or has expired. Request a new one.', 
+      AuthFailure.linkExpired =>
+      'this link has expired. please request a new one.',
+      AuthFailure.samePassword =>
+      'choose a password that you havent used before.', 
     AuthFailure.unknown =>
       'Could not complete authentication. Please try again.',
   };

@@ -63,3 +63,22 @@ final class AuthException extends AppException {
 
   final AuthFailure failure;
 }
+
+
+enum ProfileFailure {
+  usernameTaken,
+  photoTooLarge,
+  photoUnsupported,
+  photoUploadFailed,
+  unknown,
+}
+
+final class ProfileException extends AppException {
+  const ProfileException({
+    required this.failure,
+    required super.message,
+    super.cause,
+  });
+
+  final ProfileFailure failure;
+}

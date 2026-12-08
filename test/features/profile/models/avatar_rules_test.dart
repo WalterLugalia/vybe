@@ -44,4 +44,14 @@ void main() {
       ProfileFailure.photoTooLarge,
     );
   });
+
+
+    test('the content type is guessed from the file ending', () {
+    expect(AvatarRules.contentTypeForPath('/a/b/photo.jpg'), 'image/jpeg');
+    expect(AvatarRules.contentTypeForPath('photo.JPEG'), 'image/jpeg');
+    expect(AvatarRules.contentTypeForPath('photo.png'), 'image/png');
+    expect(AvatarRules.contentTypeForPath('photo.webp'), 'image/webp');
+    expect(AvatarRules.contentTypeForPath('photo.gif'), isNull);
+    expect(AvatarRules.contentTypeForPath('photo'), isNull);
+  });
 }

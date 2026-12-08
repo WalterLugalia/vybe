@@ -7,4 +7,5 @@ abstract final class RoutePaths {
   static const String verifyEmail = '/verify-email';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
+  static const String profileSetup = '/profile-setup';
 }

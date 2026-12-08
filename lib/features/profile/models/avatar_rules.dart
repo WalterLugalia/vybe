@@ -23,4 +23,17 @@ abstract final class AvatarRules {
     }
     return null;
   }
+
+    static String? contentTypeForPath(String path) {
+    final dot = path.lastIndexOf('.');
+    if (dot == -1) {
+      return null;
+    }
+    return switch (path.substring(dot + 1).toLowerCase()) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => null,
+    };
+  }
 }

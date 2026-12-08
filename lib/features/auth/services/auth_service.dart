@@ -92,14 +92,17 @@ class AuthService {
     return _run(() => _auth.signOut());
   }
 
-  AppUser? _toAppUser(supabase.User? user) {
+    AppUser? _toAppUser(supabase.User? user) {
     if (user == null) {
       return null;
     }
+    final metadata = user.userMetadata;
     return AppUser(
       id: user.id,
       email: user.email ?? '',
       isEmailVerified: user.emailConfirmedAt != null,
+      fullName: metadata?['full_name'] as String?,
+      username: metadata?['username'] as String?,
     );
   }
 

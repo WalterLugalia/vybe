@@ -10,6 +10,7 @@ import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/auth/screens/verify_email_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
+import '../../features/profile/screens/profile_setup_screen.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 
@@ -53,10 +54,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-            GoRoute(
+      GoRoute(
         path: RoutePaths.resetPassword,
         name: RouteNames.resetPassword,
         builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.profileSetup,
+        name: RouteNames.profileSetup,
+        builder: (context, state) => const ProfileSetupScreen(),
       ),
     ],
   );

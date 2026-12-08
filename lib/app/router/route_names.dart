@@ -7,4 +7,5 @@ abstract final class RouteNames {
   static const String verifyEmail = 'verifyEmail';
   static const String forgotPassword = 'forgotPassword';
   static const String resetPassword = 'resetPassword';
+  static const String profileSetup = 'profileSetup';
 }

@@ -56,5 +56,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>VYBE needs access to your photos so you can choose a profile picture.</string>
 </dict>
 </plist>

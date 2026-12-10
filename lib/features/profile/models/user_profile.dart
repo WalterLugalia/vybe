@@ -6,6 +6,7 @@ class UserProfile {
     required this.createdAt,
     this.bio = '',
     this.avatarUrl,
+    this.hasCompletedInterests = false,
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -16,6 +17,7 @@ class UserProfile {
       bio: (json['bio'] as String?) ?? '',
       avatarUrl: json['avatar_url'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
+      hasCompletedInterests: json['interests_completed_at'] != null,
     );
   }
 
@@ -25,4 +27,5 @@ class UserProfile {
   final String bio;
   final String? avatarUrl;
   final DateTime createdAt;
+  final bool hasCompletedInterests;
 }

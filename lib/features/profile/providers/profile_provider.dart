@@ -32,13 +32,18 @@ class ProfileNotifier extends Notifier<ProfileState> {
     return const ProfileState();
   }
 
-  Future<void> load() async {
+    Future<void> load() async {
     final userId = ref.read(authProvider).user?.id;
     if (userId == null) {
       return;
     }
 
-    state = const ProfileState(isBusy: true);
+    final before = state;
+    state = ProfileState(
+      profile: before.profile,
+      isLoaded: before.isLoaded,
+      isBusy: true,
+    );
     try {
       final profile = await _repository.fetchProfile(userId);
       if (ref.read(authProvider).user?.id != userId) {
@@ -46,7 +51,11 @@ class ProfileNotifier extends Notifier<ProfileState> {
       }
       state = ProfileState(profile: profile, isLoaded: true);
     } on AppException catch (error) {
-      state = ProfileState(error: error);
+      state = ProfileState(
+        profile: before.profile,
+        isLoaded: before.isLoaded,
+        error: error,
+      );
     }
   }
 

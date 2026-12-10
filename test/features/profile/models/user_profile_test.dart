@@ -44,4 +44,25 @@ void main() {
       throwsA(isA<TypeError>()),
     );
   });
+
+    test('fromJson reads whether interests were completed', () {
+    final done = UserProfile.fromJson({
+      'id': 'user-4',
+      'username': 'maya_n',
+      'display_name': 'Maya N.',
+      'created_at': '2026-12-09T10:30:00+00:00',
+      'interests_completed_at': '2026-12-09T10:35:00+00:00',
+    });
+    final notYet = UserProfile.fromJson({
+      'id': 'user-5',
+      'username': 'kip',
+      'display_name': 'Kip',
+      'created_at': '2026-12-09T10:30:00+00:00',
+      'interests_completed_at': null,
+    });
+
+    expect(done.hasCompletedInterests, isTrue);
+    expect(notYet.hasCompletedInterests, isFalse);
+  });
+
 }

@@ -11,6 +11,7 @@ import '../../features/auth/screens/verify_email_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/profile/screens/profile_setup_screen.dart';
+import '../../features/profile/screens/interest_selection_screen.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 
@@ -63,6 +64,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.profileSetup,
         name: RouteNames.profileSetup,
         builder: (context, state) => const ProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.interests,
+        name: RouteNames.interests,
+        builder: (context, state) => const InterestSelectionScreen(),
       ),
     ],
   );

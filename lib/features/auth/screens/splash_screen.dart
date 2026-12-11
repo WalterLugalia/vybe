@@ -6,6 +6,7 @@ import '../../../app/router/startup_route.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
+import '../../../app/router/splash_finished_provider.dart';
 import '../providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -32,6 +33,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) {
       return;
     }
+
+    ref.read(splashFinishedProvider.notifier).finish();
 
     final routeName = startRouteName(
       isAuthenticated: ref.read(authProvider).isAuthenticated,

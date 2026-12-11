@@ -2,21 +2,46 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/providers/auth_provider.dart';
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/auth/screens/sign_in_screen.dart';
 import '../../features/auth/screens/sign_up_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/auth/screens/verify_email_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/onboarding/screens/onboarding_screen.dart';
-import '../../features/auth/screens/verify_email_screen.dart';
-import '../../features/auth/screens/forgot_password_screen.dart';
-import '../../features/auth/screens/reset_password_screen.dart';
+import '../../features/profile/providers/profile_provider.dart';
+import '../../features/profile/screens/interest_selection_screen.dart';
+import '../../features/profile/screens/profile_setup_screen.dart';
+import 'route_guards.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
+import 'splash_finished_provider.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  void notifyRouter(Object? previous, Object? next) => refresh.value++;
+
+  ref.listen(authProvider.select((state) => state.isAuthenticated), notifyRouter);
+  ref.listen(
+    profileProvider.select((state) => setupStageOf(state)),
+    notifyRouter,
+  );
+  ref.listen(splashFinishedProvider, notifyRouter);
+
   final router = GoRouter(
     initialLocation: RoutePaths.splash,
     debugLogDiagnostics: kDebugMode,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      return redirectFor(
+        location: state.uri.path,
+        isAuthenticated: ref.read(authProvider).isAuthenticated,
+        stage: setupStageOf(ref.read(profileProvider)),
+        splashFinished: ref.read(splashFinishedProvider),
+      );
+    },
     routes: [
       GoRoute(
         path: RoutePaths.splash,
@@ -48,19 +73,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.verifyEmail,
         builder: (context, state) => const VerifyEmailScreen(),
       ),
-            GoRoute(
+      GoRoute(
         path: RoutePaths.forgotPassword,
         name: RouteNames.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-            GoRoute(
+      GoRoute(
         path: RoutePaths.resetPassword,
         name: RouteNames.resetPassword,
         builder: (context, state) => const ResetPasswordScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.profileSetup,
+        name: RouteNames.profileSetup,
+        builder: (context, state) => const ProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.interests,
+        name: RouteNames.interests,
+        builder: (context, state) => const InterestSelectionScreen(),
+      ),
     ],
   );
 
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });

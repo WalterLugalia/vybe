@@ -1,5 +1,7 @@
 abstract final class Validators {
   static const int minPasswordLength = 8;
+    static const int maxDisplayNameLength = 50;
+  static const int maxBioLength = 160;
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp _usernamePattern = RegExp(r'^[A-Za-z0-9_]{3,20}$');
@@ -69,6 +71,25 @@ abstract final class Validators {
     }
     if (!_codePattern.hasMatch(text)) {
       return 'The code must be 6 digits.';
+    }
+    return null;
+  }
+
+  static String? displayName(String? value) {
+    final text = value?.trim() ?? '';
+    if(text.isEmpty){
+      return 'Enter a display name. ';
+    }
+    if(text.length > maxDisplayNameLength){
+      return 'Use $maxDisplayNameLength characters or fewer';
+    }
+    return null;
+  }
+
+  static String? bio(String? value){
+    final text = value?.trim() ?? '';
+    if(text.length > maxBioLength){
+      return 'Use $maxBioLength characters or fewer';
     }
     return null;
   }

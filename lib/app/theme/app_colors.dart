@@ -9,4 +9,5 @@ abstract final class AppColors {
   static const Color textSecondary = Color(0xFFA5A2B3);
   static const Color textTertiary = Color(0xFF6F6C7B);
   static const Color border = Color(0xFF30303D);
+  static const Color surfaceVariant = Color(0xFF242431);
 }

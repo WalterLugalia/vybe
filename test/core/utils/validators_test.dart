@@ -117,4 +117,31 @@ void main() {
   });
 
 
+    group('Validators.displayName', () {
+    test('rejects null, empty and blank input', () {
+      expect(Validators.displayName(null), isNotNull);
+      expect(Validators.displayName(''), isNotNull);
+      expect(Validators.displayName('   '), isNotNull);
+    });
+
+    test('accepts a name up to the limit and rejects one over it', () {
+      expect(Validators.displayName('Maya N.'), isNull);
+      expect(Validators.displayName('a' * 50), isNull);
+      expect(Validators.displayName('a' * 51), isNotNull);
+    });
+  });
+
+  group('Validators.bio', () {
+    test('accepts an empty bio', () {
+      expect(Validators.bio(null), isNull);
+      expect(Validators.bio(''), isNull);
+    });
+
+    test('accepts a bio up to the limit and rejects one over it', () {
+      expect(Validators.bio('a' * 160), isNull);
+      expect(Validators.bio('a' * 161), isNotNull);
+    });
+  });
+
+
 }

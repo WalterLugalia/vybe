@@ -18,6 +18,8 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.autofillHints,
     this.onSubmitted,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -31,6 +33,8 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final int? minLines;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,8 @@ class AppTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       autocorrect: autocorrect && !obscureText,
       enableSuggestions: autocorrect && !obscureText,
+      minLines: minLines,
+      maxLines: maxLines,
       style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(hintText: hintText),
     );

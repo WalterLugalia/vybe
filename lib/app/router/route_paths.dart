@@ -9,4 +9,5 @@ abstract final class RoutePaths {
   static const String resetPassword = '/reset-password';
   static const String profileSetup = '/profile-setup';
   static const String interests = '/interests';
+  static const String uploadTest = '/upload-test';
 }

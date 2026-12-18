@@ -82,3 +82,26 @@ final class ProfileException extends AppException {
 
   final ProfileFailure failure;
 }
+
+
+enum MediaFailure {
+  notSignedIn,
+  profileRequired,
+  fileMissing,
+  fileUnsupported,
+  fileTooLarge,
+  serviceUnavailable,
+  uploadFailed,
+  cancelled,
+  unknown,
+}
+
+final class MediaException extends AppException {
+  const MediaException({
+    required this.failure,
+    required super.message,
+    super.cause,
+  });
+
+  final MediaFailure failure;
+}

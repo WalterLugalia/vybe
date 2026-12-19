@@ -58,3 +58,5 @@ key.properties
 # Generated files
 .flutter-plugins
 .packages
+
+devtools_options.yaml

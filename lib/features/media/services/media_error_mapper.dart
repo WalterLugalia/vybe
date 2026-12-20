@@ -13,6 +13,9 @@ AppException mapMediaError(Object error) {
   if (error is supabase.FunctionException) {
     return mediaException(_failureForFunction(error), cause: error);
   }
+    if (error is supabase.PostgrestException) {
+    return ApiException(cause: error);
+  }
   if (error is DioException) {
     if (error.type == DioExceptionType.cancel) {
       return mediaException(MediaFailure.cancelled, cause: error);
@@ -66,6 +69,8 @@ String _messageFor(MediaFailure failure) {
       'The video service is busy. Please try again in a moment.',
     MediaFailure.uploadFailed => 'The upload failed. Please try again.',
     MediaFailure.cancelled => 'The upload was cancelled.',
+    MediaFailure.playbackFailed =>
+      'We couldn’t play this video. Check your connection and try again.',
     MediaFailure.unknown => 'Could not upload your video. Please try again.',
   };
 }

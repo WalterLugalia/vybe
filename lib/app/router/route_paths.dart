@@ -10,4 +10,5 @@ abstract final class RoutePaths {
   static const String profileSetup = '/profile-setup';
   static const String interests = '/interests';
   static const String uploadTest = '/upload-test';
+  static const String playbackTest = '/playback-test';
 }

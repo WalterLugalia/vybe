@@ -10,4 +10,5 @@ abstract final class RouteNames {
   static const String profileSetup = 'profileSetup';
   static const String interests = 'interests';
   static const String uploadTest = 'uploadTest';
+  static const String playbackTest = 'playbackTest';
 }

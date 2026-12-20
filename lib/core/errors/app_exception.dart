@@ -93,6 +93,7 @@ enum MediaFailure {
   serviceUnavailable,
   uploadFailed,
   cancelled,
+  playbackFailed,
   unknown,
 }
 

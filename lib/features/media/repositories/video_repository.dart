@@ -6,7 +6,10 @@ class VideoRepository {
 
   final VideoService _service;
 
-  Future<Video?> fetchLatestPlayable(String userId) {
-    return _service.fetchLatestPlayable(userId);
+  Future<List<Video>> fetchLatestPlayableVideos(
+    String userId, {
+    int limit = 2,
+  }) {
+    return _service.fetchLatestPlayableVideos(userId, limit: limit);
   }
 }

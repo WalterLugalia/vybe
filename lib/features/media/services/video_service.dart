@@ -5,19 +5,21 @@ import 'media_error_mapper.dart';
 
 class VideoService {
   supabase.SupabaseClient get _client => supabase.Supabase.instance.client;
-  Future<Video?> fetchLatestPlayable(String userId) async {
-    try {
-      final row =  await _client
-      .from('videos')
-      .select()
-      .eq('user_id', userId)
-      .inFilter('status', ['ready', 'published'])
-      .order('created_at')
-      .limit(1)
-      .maybeSingle();
-      return row == null? null : Video.fromJson(row);
 
-    } catch (error){
+  Future<List<Video>> fetchLatestPlayableVideos(
+    String userId, {
+    int limit = 2,
+  }) async {
+    try {
+      final rows = await _client
+          .from('videos')
+          .select()
+          .eq('user_id', userId)
+          .inFilter('status', ['ready', 'published'])
+          .order('created_at', ascending: false)
+          .limit(limit);
+      return rows.map(Video.fromJson).toList();
+    } catch (error) {
       throw mapMediaError(error);
     }
   }

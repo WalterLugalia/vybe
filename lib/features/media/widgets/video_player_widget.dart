@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../shared/widgets/app_text_button.dart';
+import '../providers/playback_coordinator.dart';
 import '../providers/video_providers.dart';
 
 class VideoPlayerWidget extends ConsumerWidget {
@@ -89,7 +91,7 @@ class _PlayerError extends StatelessWidget {
   }
 }
 
-class _PlayerSurface extends StatefulWidget {
+class _PlayerSurface extends ConsumerStatefulWidget {
   const _PlayerSurface({
     super.key,
     required this.controller,
@@ -102,29 +104,101 @@ class _PlayerSurface extends StatefulWidget {
   final VoidCallback onRetry;
 
   @override
-  State<_PlayerSurface> createState() => _PlayerSurfaceState();
+  ConsumerState<_PlayerSurface> createState() => _PlayerSurfaceState();
 }
 
-class _PlayerSurfaceState extends State<_PlayerSurface> {
+class _PlayerSurfaceState extends ConsumerState<_PlayerSurface>
+    with WidgetsBindingObserver {
+  final Object _owner = Object();
+  ValueListenable<bool>? _tickerMode;
+  bool _appActive = true;
+  bool _routeVisible = true;
+  bool _resumeAfterInterruption = false;
+
+  bool get _canPlay => _appActive && _routeVisible;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.autoPlay) {
-      widget.controller.play();
+      Future.microtask(() {
+        if (mounted && _canPlay) {
+          _play();
+        }
+      });
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = TickerMode.getNotifier(context);
+    if (identical(next, _tickerMode)) {
+      return;
+    }
+    _tickerMode?.removeListener(_onVisibilityChanged);
+    _tickerMode = next..addListener(_onVisibilityChanged);
+    _routeVisible = next.value;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _tickerMode?.removeListener(_onVisibilityChanged);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    _reactToVisibility();
+  }
+
+  void _onVisibilityChanged() {
+    _routeVisible = _tickerMode?.value ?? true;
+    _reactToVisibility();
+  }
+
+  void _reactToVisibility() {
+    if (_canPlay) {
+      if (_resumeAfterInterruption) {
+        _resumeAfterInterruption = false;
+        _play();
+      }
+      return;
+    }
+    if (widget.controller.value.isPlaying) {
+      _resumeAfterInterruption = true;
+      widget.controller.pause();
+    }
+  }
+
+  void _play() {
+    ref.read(playbackCoordinatorProvider.notifier).claim(_owner);
+    widget.controller.play();
+  }
+
   void _togglePlayback() {
-    final controller = widget.controller;
-    if (controller.value.isPlaying) {
-      controller.pause();
+    _resumeAfterInterruption = false;
+    if (widget.controller.value.isPlaying) {
+      widget.controller.pause();
     } else {
-      controller.play();
+      _play();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<Object?>(playbackCoordinatorProvider, (previous, next) {
+      if (next != null &&
+          !identical(next, _owner) &&
+          widget.controller.value.isPlaying) {
+        _resumeAfterInterruption = false;
+        widget.controller.pause();
+      }
+    });
+
     final controller = widget.controller;
 
     return ValueListenableBuilder<VideoPlayerValue>(

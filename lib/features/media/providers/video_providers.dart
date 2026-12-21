@@ -17,13 +17,15 @@ final videoPlaybackServiceProvider = Provider<VideoPlaybackService>(
   (ref) => VideoPlaybackService(),
 );
 
-final latestPlayableVideoProvider = FutureProvider.autoDispose<Video?>(
+final latestPlayableVideosProvider = FutureProvider.autoDispose<List<Video>>(
   (ref) async {
     final userId = ref.read(authProvider).user?.id;
     if (userId == null) {
-      return null;
+      return const [];
     }
-    return ref.read(videoRepositoryProvider).fetchLatestPlayable(userId);
+    return ref
+        .read(videoRepositoryProvider)
+        .fetchLatestPlayableVideos(userId);
   },
 );
 

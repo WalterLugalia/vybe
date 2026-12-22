@@ -94,6 +94,25 @@
 //   return typeof value === "string" && UUID.test(value) ? value : null;
 // }
 
+// async function deleteMuxAsset(assetId: string): Promise<void> {
+//   const tokenId = Deno.env.get("MUX_TOKEN_ID");
+//   const tokenSecret = Deno.env.get("MUX_TOKEN_SECRET");
+//   if (!tokenId || !tokenSecret) {
+//     throw new Error("Mux secrets are missing.");
+//   }
+
+//   const response = await fetch(
+//     `https://api.mux.com/video/v1/assets/${encodeURIComponent(assetId)}`,
+//     {
+//       method: "DELETE",
+//       headers: { Authorization: "Basic " + btoa(`${tokenId}:${tokenSecret}`) },
+//     },
+//   );
+//   if (!response.ok && response.status !== 404) {
+//     throw new Error(`Mux refused to delete the asset (${response.status}).`);
+//   }
+// }
+
 // async function onUploadAssetCreated(admin: SupabaseClient, data: MuxData) {
 //   const uploadId = data.id;
 //   const assetId = data.asset_id;
@@ -109,6 +128,17 @@
 //     .maybeSingle();
 //   check(error);
 //   if (!session) {
+//     return;
+//   }
+
+//       const { data: video, error: findError } = await admin
+//     .from("videos")
+//     .select("status")
+//     .eq("id", session.video_id)
+//     .maybeSingle();
+//   check(findError);
+//   if (video?.status === "deleted") {
+//     await deleteMuxAsset(assetId);
 //     return;
 //   }
 

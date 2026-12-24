@@ -1,3 +1,5 @@
+import '../../../core/media/aspect_ratio.dart';
+
 enum VideoStatus {
   draft,
   uploading,
@@ -55,20 +57,22 @@ class Video {
       (status == VideoStatus.ready || status == VideoStatus.published) &&
       muxPlaybackId != null;
 
-  double? get aspectRatioValue {
-    final ratio = aspectRatio;
-    if (ratio == null) {
-      return null;
-    }
-    final parts = ratio.split(':');
-    if (parts.length != 2) {
-      return null;
-    }
-    final width = double.tryParse(parts[0]);
-    final height = double.tryParse(parts[1]);
-    if (width == null || height == null || width <= 0 || height <= 0) {
-      return null;
-    }
-    return width / height;
-  }
+  // double? get aspectRatioValue {
+  //   final ratio = aspectRatio;
+  //   if (ratio == null) {
+  //     return null;
+  //   }
+  //   final parts = ratio.split(':');
+  //   if (parts.length != 2) {
+  //     return null;
+  //   }
+  //   final width = double.tryParse(parts[0]);
+  //   final height = double.tryParse(parts[1]);
+  //   if (width == null || height == null || width <= 0 || height <= 0) {
+  //     return null;
+  //   }
+  //   return width / height;
+  // }
+
+    double? get aspectRatioValue => parseAspectRatio(aspectRatio);
 }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/pagination_constants.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../models/feed_item.dart';
 import '../repositories/discover_repository.dart';
 import '../services/discover_service.dart';
 import 'discover_feed_state.dart';
@@ -124,5 +123,9 @@ class DiscoverFeedNotifier extends Notifier<DiscoverFeedState> {
       }
       state = state.copyWith(isLoadingMore: false, error: error);
     }
+  }
+
+    Future<void> retry() {
+    return state.hasMore ? loadMore() : refresh();
   }
 }

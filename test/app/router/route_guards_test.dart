@@ -98,7 +98,7 @@ void main() {
       expect(_redirect(RoutePaths.splash, authenticated: false), isNull);
     });
 
-    test('sends a signed-in user from the splash to the step still needed', () {
+        test('sends a signed-in user from the splash to where they belong', () {
       expect(
         _redirect(RoutePaths.splash, stage: SetupStage.needsProfile),
         RoutePaths.profileSetup,
@@ -107,7 +107,10 @@ void main() {
         _redirect(RoutePaths.splash, stage: SetupStage.needsInterests),
         RoutePaths.interests,
       );
-      expect(_redirect(RoutePaths.splash, stage: SetupStage.complete), isNull);
+      expect(
+        _redirect(RoutePaths.splash, stage: SetupStage.complete),
+        homePath,
+      );
       expect(_redirect(RoutePaths.splash, stage: SetupStage.unknown), isNull);
     });
 
@@ -190,6 +193,20 @@ void main() {
       ]) {
         expect(_redirect(path, stage: SetupStage.unknown), isNull);
       }
+    });
+
+        test('protects discover from signed-out users', () {
+      expect(
+        _redirect(RoutePaths.discover, authenticated: false),
+        RoutePaths.welcome,
+      );
+    });
+
+    test('lets a finished user stay on discover', () {
+      expect(
+        _redirect(RoutePaths.discover, stage: SetupStage.complete),
+        isNull,
+      );
     });
   });
 }

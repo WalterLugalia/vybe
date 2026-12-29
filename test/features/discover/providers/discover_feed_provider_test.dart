@@ -276,4 +276,40 @@ void main() {
     expect(state.items, isEmpty);
     expect(state.isLoading, isFalse);
   });
+
+    test('retry fetches the next page when more pages may exist', () async {
+    final fake = _FakeDiscoverRepository()
+      ..pages.add(_items(_pageSize))
+      ..pages.add(_items(2, from: _pageSize));
+    final container = await _loaded(fake);
+    final notifier = container.read(discoverFeedProvider.notifier);
+    fake.failure = const NetworkException();
+    await notifier.loadMore();
+    expect(container.read(discoverFeedProvider).error, isNotNull);
+
+    fake.failure = null;
+    await notifier.retry();
+
+    final state = container.read(discoverFeedProvider);
+    expect(state.items, hasLength(_pageSize + 2));
+    expect(state.error, isNull);
+  });
+
+  test('retry refreshes when the feed had already ended', () async {
+    final fake = _FakeDiscoverRepository()..pages.add(_items(3));
+    final container = await _loaded(fake);
+    final notifier = container.read(discoverFeedProvider.notifier);
+    fake.failure = const ApiException();
+    await notifier.refresh();
+    expect(container.read(discoverFeedProvider).error, isNotNull);
+
+    fake
+      ..failure = null
+      ..pages.add(_items(2, from: 50));
+    await notifier.retry();
+
+    final state = container.read(discoverFeedProvider);
+    expect(state.items.map((i) => i.id), ['video-50', 'video-51']);
+    expect(state.error, isNull);
+  });
 }

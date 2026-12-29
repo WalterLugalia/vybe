@@ -13,11 +13,12 @@ SetupStage setupStageOf(ProfileState state) {
   return state.isLoaded ? SetupStage.needsProfile : SetupStage.unknown;
 }
 
-const String homePath = RoutePaths.splash;
+const String homePath = RoutePaths.discover;
 
-const Set<String> _setupPaths = {
+const Set<String> _protectedPaths = {
   RoutePaths.profileSetup,
   RoutePaths.interests,
+  RoutePaths.discover,
 };
 
 const Set<String> _beforeAppPaths = {
@@ -45,11 +46,11 @@ String? redirectFor({
     if (!splashFinished || !isAuthenticated) {
       return null;
     }
-    return _setupPathFor(stage);
+    return _destinationFor(stage);
   }
 
   if (!isAuthenticated) {
-    return _setupPaths.contains(location) ? RoutePaths.welcome : null;
+    return _protectedPaths.contains(location) ? RoutePaths.welcome : null;
   }
 
   return switch (stage) {
@@ -62,10 +63,11 @@ String? redirectFor({
   };
 }
 
-String? _setupPathFor(SetupStage stage) {
+String? _destinationFor(SetupStage stage) {
   return switch (stage) {
     SetupStage.needsProfile => RoutePaths.profileSetup,
     SetupStage.needsInterests => RoutePaths.interests,
-    SetupStage.unknown || SetupStage.complete => null,
+    SetupStage.complete => homePath,
+    SetupStage.unknown => null,
   };
 }

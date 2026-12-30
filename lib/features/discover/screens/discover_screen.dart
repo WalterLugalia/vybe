@@ -7,7 +7,9 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_text_button.dart';
 import '../providers/discover_feed_provider.dart';
 import '../providers/discover_feed_state.dart';
-import '../widgets/feed_video_page.dart';
+import '../widgets/feed_header.dart';
+import '../widgets/feed_section_tabs.dart';
+import '../widgets/feed_video_card.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
@@ -65,6 +67,61 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     ref.read(discoverFeedProvider.notifier).refresh();
   }
 
+  Widget _cardArea(DiscoverFeedState feed, DiscoverFeedNotifier notifier) {
+    if (feed.isLoading && feed.items.isEmpty) {
+      return const _CardSurface(
+        child: Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Loading videos'),
+        ),
+      );
+    }
+    if (feed.hasFailed) {
+      return _CardSurface(
+        child: _CardMessage(
+          message: feed.error!.message,
+          actionLabel: 'Try again',
+          onAction: notifier.load,
+          isError: true,
+        ),
+      );
+    }
+    if (feed.isEmpty) {
+      return _CardSurface(
+        child: _CardMessage(
+          message: 'No videos yet. Check back soon.',
+          actionLabel: 'Refresh',
+          onAction: notifier.refresh,
+        ),
+      );
+    }
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: PageView.builder(
+        controller: _controller,
+        scrollDirection: Axis.vertical,
+        onPageChanged: _onPageChanged,
+        itemCount: feed.items.length + 1,
+        itemBuilder: (context, index) {
+          if (index == feed.items.length) {
+            return _CardSurface(
+              child: _TailContent(
+                tail: feed.tail,
+                message: feed.error?.message,
+                onRetry: notifier.retry,
+                onRefresh: notifier.refresh,
+              ),
+            );
+          }
+          return FeedVideoCard(
+            item: feed.items[index],
+            isActive: index == _page,
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<DiscoverFeedState>(discoverFeedProvider, (previous, next) {
@@ -83,71 +140,68 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final feed = ref.watch(discoverFeedProvider);
     final notifier = ref.read(discoverFeedProvider.notifier);
 
-    Widget body;
-    if (feed.isLoading && feed.items.isEmpty) {
-      body = const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Loading videos'),
-      );
-    } else if (feed.hasFailed) {
-      body = _FeedMessage(
-        message: feed.error!.message,
-        actionLabel: 'Try again',
-        onAction: notifier.load,
-        isError: true,
-      );
-    } else if (feed.isEmpty) {
-      body = _FeedMessage(
-        message: 'No videos yet. Check back soon.',
-        actionLabel: 'Refresh',
-        onAction: notifier.refresh,
-      );
-    } else {
-      body = NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: PageView.builder(
-          controller: _controller,
-          scrollDirection: Axis.vertical,
-          onPageChanged: _onPageChanged,
-          itemCount: feed.items.length + 1,
-          itemBuilder: (context, index) {
-            if (index == feed.items.length) {
-              return _FeedTailPage(
-                tail: feed.tail,
-                message: feed.error?.message,
-                onRetry: notifier.retry,
-                onRefresh: notifier.refresh,
-              );
-            }
-            return FeedVideoPage(
-              item: feed.items[index],
-              isActive: index == _page,
-            );
-          },
-        ),
-      );
-    }
-
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(child: body),
-          if (feed.isRefreshing)
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: LinearProgressIndicator(
-                semanticsLabel: 'Refreshing videos',
+      body: SafeArea(
+        child: Column(
+          children: [
+            const FeedHeader(
+              title: 'For You',
+              subtitle:
+                  'A personalized mix of entertainment, discovery and '
+                  'participation.',
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.feedCardMargin,
+                  14,
+                  AppSpacing.feedCardMargin,
+                  22,
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: _cardArea(feed, notifier)),
+                    if (feed.isRefreshing)
+                      const Positioned(
+                        top: 0,
+                        left: 24,
+                        right: 24,
+                        child: LinearProgressIndicator(
+                          semanticsLabel: 'Refreshing videos',
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-        ],
+            const FeedSectionTabs(),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _FeedMessage extends StatelessWidget {
-  const _FeedMessage({
+class _CardSurface extends StatelessWidget {
+  const _CardSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.feedCardRadius),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _CardMessage extends StatelessWidget {
+  const _CardMessage({
     required this.message,
     required this.actionLabel,
     required this.onAction,
@@ -163,9 +217,7 @@ class _FeedMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenHorizontal,
-        ),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -188,8 +240,8 @@ class _FeedMessage extends StatelessWidget {
   }
 }
 
-class _FeedTailPage extends StatelessWidget {
-  const _FeedTailPage({
+class _TailContent extends StatelessWidget {
+  const _TailContent({
     required this.tail,
     required this.message,
     required this.onRetry,
@@ -207,13 +259,13 @@ class _FeedTailPage extends StatelessWidget {
       FeedTail.loading => const Center(
           child: CircularProgressIndicator(semanticsLabel: 'Loading more'),
         ),
-      FeedTail.error => _FeedMessage(
+      FeedTail.error => _CardMessage(
           message: message ?? 'Could not load more videos.',
           actionLabel: 'Try again',
           onAction: onRetry,
           isError: true,
         ),
-      FeedTail.end => _FeedMessage(
+      FeedTail.end => _CardMessage(
           message: 'You’re all caught up.',
           actionLabel: 'Refresh',
           onAction: onRefresh,

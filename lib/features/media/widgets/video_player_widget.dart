@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -15,22 +15,28 @@ class VideoPlayerWidget extends ConsumerWidget {
     super.key,
     required this.playbackId,
     this.autoPlay = false,
+    this.fillParent = false,
+    this.showProgress = true,
   });
 
   final String playbackId;
   final bool autoPlay;
+  final bool fillParent;
+  final bool showProgress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(videoPlayerProvider(playbackId));
 
     return player.when(
-      loading: () => const _PlayerBox(
-        child: Center(
+      loading: () => _PlayerBox(
+        fill: fillParent,
+        child: const Center(
           child: CircularProgressIndicator(semanticsLabel: 'Loading video'),
         ),
       ),
       error: (error, stackTrace) => _PlayerBox(
+        fill: fillParent,
         child: _PlayerError(
           message: error is AppException
               ? error.message
@@ -42,6 +48,8 @@ class VideoPlayerWidget extends ConsumerWidget {
         key: ValueKey(controller),
         controller: controller,
         autoPlay: autoPlay,
+        fillParent: fillParent,
+        showProgress: showProgress,
         onRetry: () => ref.invalidate(videoPlayerProvider(playbackId)),
       ),
     );
@@ -49,16 +57,18 @@ class VideoPlayerWidget extends ConsumerWidget {
 }
 
 class _PlayerBox extends StatelessWidget {
-  const _PlayerBox({required this.child});
+  const _PlayerBox({required this.child, this.fill = false});
 
   final Widget child;
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: ColoredBox(color: AppColors.surface, child: child),
-    );
+    final box = ColoredBox(color: AppColors.surface, child: child);
+    if (fill) {
+      return SizedBox.expand(child: box);
+    }
+    return AspectRatio(aspectRatio: 16 / 9, child: box);
   }
 }
 
@@ -91,16 +101,41 @@ class _PlayerError extends StatelessWidget {
   }
 }
 
+class _PlayCircle extends StatelessWidget {
+  const _PlayCircle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 92,
+      height: 92,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: 0.2),
+      ),
+      child: const Icon(
+        Icons.play_arrow_rounded,
+        size: 56,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
 class _PlayerSurface extends ConsumerStatefulWidget {
   const _PlayerSurface({
     super.key,
     required this.controller,
     required this.autoPlay,
+    required this.fillParent,
+    required this.showProgress,
     required this.onRetry,
   });
 
   final VideoPlayerController controller;
   final bool autoPlay;
+  final bool fillParent;
+  final bool showProgress;
   final VoidCallback onRetry;
 
   @override
@@ -206,6 +241,7 @@ class _PlayerSurfaceState extends ConsumerState<_PlayerSurface>
       builder: (context, value, child) {
         if (value.hasError) {
           return _PlayerBox(
+            fill: widget.fillParent,
             child: _PlayerError(
               message: 'We couldn’t play this video.',
               onRetry: widget.onRetry,
@@ -213,30 +249,41 @@ class _PlayerSurfaceState extends ConsumerState<_PlayerSurface>
           );
         }
 
-        final aspectRatio = value.aspectRatio > 0 ? value.aspectRatio : 16 / 9;
+        final size = value.size;
+        final picture = widget.fillParent
+            ? SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox(
+                    width: size.width > 0 ? size.width : 1,
+                    height: size.height > 0 ? size.height : 1,
+                    child: VideoPlayer(controller),
+                  ),
+                ),
+              )
+            : VideoPlayer(controller);
 
-        return AspectRatio(
-          aspectRatio: aspectRatio,
-          child: Semantics(
-            button: true,
-            label: value.isPlaying ? 'Pause video' : 'Play video',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _togglePlayback,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  VideoPlayer(controller),
-                  if (value.isBuffering)
-                    const CircularProgressIndicator(
+        final surface = Semantics(
+          button: true,
+          label: value.isPlaying ? 'Pause video' : 'Play video',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _togglePlayback,
+            child: Stack(
+              alignment: Alignment.center,
+              fit: widget.fillParent ? StackFit.expand : StackFit.loose,
+              children: [
+                picture,
+                if (value.isBuffering)
+                  const Center(
+                    child: CircularProgressIndicator(
                       semanticsLabel: 'Buffering',
-                    )
-                  else if (!value.isPlaying)
-                    const Icon(
-                      Icons.play_arrow_rounded,
-                      size: 72,
-                      color: AppColors.textPrimary,
                     ),
+                  )
+                else if (!value.isPlaying)
+                  const Center(child: _PlayCircle()),
+                if (widget.showProgress)
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: VideoProgressIndicator(
@@ -250,11 +297,16 @@ class _PlayerSurfaceState extends ConsumerState<_PlayerSurface>
                       ),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         );
+
+        if (widget.fillParent) {
+          return surface;
+        }
+        final aspectRatio = value.aspectRatio > 0 ? value.aspectRatio : 16 / 9;
+        return AspectRatio(aspectRatio: aspectRatio, child: surface);
       },
     );
   }

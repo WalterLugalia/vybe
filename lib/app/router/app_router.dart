@@ -21,6 +21,7 @@ import 'route_guards.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 import 'splash_finished_provider.dart';
+import 'main_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -106,10 +107,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.playbackTest,
         builder: (context, state) => const PlaybackTestScreen(),
       ),
-      GoRoute(
-        path: RoutePaths.discover,
-        name: RouteNames.discover,
-        builder: (context, state) => const DiscoverScreen(),
+      // GoRoute(
+      //   path: RoutePaths.discover,
+      //   name: RouteNames.discover,
+      //   builder: (context, state) => const DiscoverScreen(),
+      // ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.discover,
+                name: RouteNames.discover,
+                builder: (context, state) => const DiscoverScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

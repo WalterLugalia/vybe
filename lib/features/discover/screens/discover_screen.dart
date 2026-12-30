@@ -175,7 +175,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
             ),
             const FeedSectionTabs(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
           ],
         ),
       ),

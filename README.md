@@ -6,6 +6,11 @@ VYBE is a video-first social platform built around entertainment, discovery and 
 
 Unlike conventional video platforms built primarily around watching and scrolling, VYBE connects content to people, communities and activities. A video can introduce someone to a new creator, lead them into a community, inspire them to join a challenge or become the starting point for a shared experience.
 
+
+## Design Screens
+
+<img width="1494" height="1052" alt="vybe-cover" src="https://github.com/user-attachments/assets/0824631e-b3fa-4574-bbb3-52ea2067e5df" />
+
 ## The Platform
 
 VYBE brings three interconnected experiences together:

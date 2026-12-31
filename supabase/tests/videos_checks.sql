@@ -83,3 +83,64 @@ set local role authenticated;
 insert into public.videos (user_id) values ('USER_A_ID');
 
 rollback;
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'USER_A_ID', 'published',
+   'testplay1', 'first', now() - interval '3 minutes'),
+  ('aaaaaaaa-0000-0000-0000-000000000002', 'USER_A_ID', 'published',
+   'testplay2', 'second', now() - interval '2 minutes'),
+  ('aaaaaaaa-0000-0000-0000-000000000003', 'USER_A_ID', 'published',
+   'testplay3', 'third', now() - interval '1 minute'),
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'USER_A_ID', 'ready',
+   'testplay4', 'not published', null);
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select caption from public.get_discover_feed(10);
+
+rollback;
+
+select 'page 1' as page, caption from public.get_discover_feed(2)
+union all
+select 'page 2', caption from public.get_discover_feed(
+  2,
+  (select published_at from public.videos
+    where id = 'aaaaaaaa-0000-0000-0000-000000000002'),
+  'aaaaaaaa-0000-0000-0000-000000000002'
+);
+
+
+select count(*) as stranger_sees
+from public.videos
+where id::text like 'aaaaaaaa-%';
+
+begin;
+set local role anon;
+select * from public.get_discover_feed(1);
+rollback;
+
+begin;
+
+insert into public.videos (id, user_id)
+values ('bbbbbbbb-0000-0000-0000-000000000001', 'USER_A_ID');
+update public.videos set status = 'uploading'
+  where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+update public.videos set status = 'ready'
+  where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+update public.videos set status = 'published'
+  where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+
+select status, published_at is not null as has_publish_time
+from public.videos
+where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+
+rollback;

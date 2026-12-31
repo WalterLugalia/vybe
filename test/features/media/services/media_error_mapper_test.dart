@@ -84,4 +84,9 @@ void main() {
 
     expect(mapMediaError(original), same(original));
   });
+    test('a database error maps to ApiException', () {
+    final error = supabase.PostgrestException(message: 'boom', code: '42501');
+
+    expect(mapMediaError(error), isA<ApiException>());
+  });
 }

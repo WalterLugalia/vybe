@@ -14,11 +14,14 @@ import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/profile/providers/profile_provider.dart';
 import '../../features/profile/screens/interest_selection_screen.dart';
 import '../../features/profile/screens/profile_setup_screen.dart';
+import '../../features/discover/screens/discover_screen.dart';
 import '../../features/media/screens/upload_test_screen.dart';
+// import '../../features/media/screens/playback_test_screen.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 import 'splash_finished_provider.dart';
+import 'main_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -98,6 +101,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.uploadTest,
         name: RouteNames.uploadTest,
         builder: (context, state) => const UploadTestScreen(),
+      ),
+      // GoRoute(
+      //   path: RoutePaths.playbackTest,
+      //   name: RouteNames.playbackTest,
+      //   builder: (context, state) => const PlaybackTestScreen(),
+      // ),
+      // GoRoute(
+      //   path: RoutePaths.discover,
+      //   name: RouteNames.discover,
+      //   builder: (context, state) => const DiscoverScreen(),
+      // ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.discover,
+                name: RouteNames.discover,
+                builder: (context, state) => const DiscoverScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

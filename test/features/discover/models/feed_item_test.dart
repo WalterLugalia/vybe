@@ -59,4 +59,18 @@ void main() {
 
     expect(() => FeedItem.fromJson(row), throwsA(isA<TypeError>()));
   });
+
+    test('fromJson reads the like count and whether the viewer liked it', () {
+    final liked = FeedItem.fromJson(
+      _row()
+        ..['like_count'] = 12
+        ..['liked_by_me'] = true,
+    );
+    final plain = FeedItem.fromJson(_row());
+
+    expect(liked.likeCount, 12);
+    expect(liked.likedByMe, isTrue);
+    expect(plain.likeCount, 0);
+    expect(plain.likedByMe, isFalse);
+  });
 }

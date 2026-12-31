@@ -144,3 +144,51 @@ from public.videos
 where id = 'bbbbbbbb-0000-0000-0000-000000000001';
 
 rollback;
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('cccccccc-0000-0000-0000-000000000001', 'USER_A_ID', 'published',
+   'likeplay1', 'like test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', 'USER_A_ID', 'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true)
+  as after_like;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true)
+  as after_repeat;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', false)
+  as after_unlike;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', false)
+  as after_second_unlike;
+
+rollback;
+
+
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true);
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text,
+  true
+);
+
+select like_count as stranger_sees_count
+from public.videos
+where id = 'cccccccc-0000-0000-0000-000000000001';
+
+select count(*) as stranger_sees_likes from public.video_likes;
+
+
+
+select caption, like_count, liked_by_me
+from public.get_discover_feed(10)
+where id = 'cccccccc-0000-0000-0000-000000000001';

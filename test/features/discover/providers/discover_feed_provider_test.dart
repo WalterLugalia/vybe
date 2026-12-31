@@ -10,6 +10,7 @@ import 'package:vybe/features/auth/providers/auth_state.dart';
 import 'package:vybe/features/discover/models/feed_item.dart';
 import 'package:vybe/features/discover/providers/discover_feed_provider.dart';
 import 'package:vybe/features/discover/repositories/discover_repository.dart';
+import 'package:vybe/features/video/providers/video_reactions_provider.dart';
 
 const _authUser = AppUser(
   id: 'user-1',
@@ -311,5 +312,31 @@ void main() {
     final state = container.read(discoverFeedProvider);
     expect(state.items.map((i) => i.id), ['video-50', 'video-51']);
     expect(state.error, isNull);
+  });
+
+    test('loaded pages seed the reactions with the server values', () async {
+    final fake = _FakeDiscoverRepository()
+      ..pages.add([
+        FeedItem(
+          id: 'liked-video',
+          userId: 'creator-1',
+          caption: 'Liked',
+          playbackId: 'playA',
+          publishedAt: DateTime.utc(2026, 12, 31, 12),
+          username: 'maya_n',
+          displayName: 'Maya N.',
+          likeCount: 7,
+          likedByMe: true,
+        ),
+        _item(2),
+      ]);
+    final container = await _loaded(fake);
+
+    final reactions = container.read(videoReactionsProvider).reactions;
+
+    expect(reactions['liked-video']?.liked, isTrue);
+    expect(reactions['liked-video']?.likeCount, 7);
+    expect(reactions['video-2']?.liked, isFalse);
+    expect(reactions['video-2']?.likeCount, 0);
   });
 }

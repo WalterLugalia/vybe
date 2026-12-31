@@ -10,6 +10,8 @@ import '../providers/discover_feed_state.dart';
 import '../widgets/feed_header.dart';
 import '../widgets/feed_section_tabs.dart';
 import '../widgets/feed_video_card.dart';
+import '../../../core/errors/app_exception.dart';
+import '../../video/providers/video_reactions_provider.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
@@ -136,6 +138,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         setState(() => _page = 0);
       }
     });
+
+        ref.listen<AppException?>(
+      videoReactionsProvider.select((state) => state.error),
+      (previous, next) {
+        if (next == null) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next.message)),
+        );
+        ref.read(videoReactionsProvider.notifier).clearError();
+      },
+    );
 
     final feed = ref.watch(discoverFeedProvider);
     final notifier = ref.read(discoverFeedProvider.notifier);

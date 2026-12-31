@@ -16,7 +16,7 @@ import '../../features/profile/screens/interest_selection_screen.dart';
 import '../../features/profile/screens/profile_setup_screen.dart';
 import '../../features/discover/screens/discover_screen.dart';
 import '../../features/media/screens/upload_test_screen.dart';
-import '../../features/media/screens/playback_test_screen.dart';
+// import '../../features/media/screens/playback_test_screen.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
@@ -102,11 +102,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.uploadTest,
         builder: (context, state) => const UploadTestScreen(),
       ),
-      GoRoute(
-        path: RoutePaths.playbackTest,
-        name: RouteNames.playbackTest,
-        builder: (context, state) => const PlaybackTestScreen(),
-      ),
+      // GoRoute(
+      //   path: RoutePaths.playbackTest,
+      //   name: RouteNames.playbackTest,
+      //   builder: (context, state) => const PlaybackTestScreen(),
+      // ),
       // GoRoute(
       //   path: RoutePaths.discover,
       //   name: RouteNames.discover,

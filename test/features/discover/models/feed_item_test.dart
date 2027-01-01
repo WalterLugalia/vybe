@@ -59,4 +59,26 @@ void main() {
 
     expect(() => FeedItem.fromJson(row), throwsA(isA<TypeError>()));
   });
+
+    test('fromJson reads the like count and whether the viewer liked it', () {
+    final liked = FeedItem.fromJson(
+      _row()
+        ..['like_count'] = 12
+        ..['liked_by_me'] = true,
+    );
+    final plain = FeedItem.fromJson(_row());
+
+    expect(liked.likeCount, 12);
+    expect(liked.likedByMe, isTrue);
+    expect(plain.likeCount, 0);
+    expect(plain.likedByMe, isFalse);
+  });
+
+    test('fromJson reads whether the viewer saved the video', () {
+    final saved = FeedItem.fromJson(_row()..['saved_by_me'] = true);
+    final plain = FeedItem.fromJson(_row());
+
+    expect(saved.savedByMe, isTrue);
+    expect(plain.savedByMe, isFalse);
+  });
 }

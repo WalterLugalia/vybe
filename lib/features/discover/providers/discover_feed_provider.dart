@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vybe/features/discover/models/feed_item.dart';
+import 'package:vybe/features/video/providers/video_reactions_provider.dart';
 
 import '../../../core/constants/pagination_constants.dart';
 import '../../../core/errors/app_exception.dart';
@@ -6,6 +8,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../repositories/discover_repository.dart';
 import '../services/discover_service.dart';
 import 'discover_feed_state.dart';
+
 
 final discoverServiceProvider = Provider<DiscoverService>(
   (ref) => DiscoverService(),
@@ -37,6 +40,10 @@ class DiscoverFeedNotifier extends Notifier<DiscoverFeedState> {
     return ref.read(authProvider).user?.id == userId;
   }
 
+    void _seedReactions(List<FeedItem> page) {
+    ref.read(videoReactionsProvider.notifier).seed(page);
+  }
+
   Future<void> load() async {
     final userId = ref.read(authProvider).user?.id;
     if (userId == null) {
@@ -51,6 +58,7 @@ class DiscoverFeedNotifier extends Notifier<DiscoverFeedState> {
       if (!_isStillSignedIn(userId)) {
         return;
       }
+      _seedReactions(page);
       state = DiscoverFeedState(
         items: page,
         hasMore: page.length >= PaginationConstants.feedPageSize,
@@ -77,6 +85,7 @@ class DiscoverFeedNotifier extends Notifier<DiscoverFeedState> {
       if (!_isStillSignedIn(userId)) {
         return;
       }
+      _seedReactions(page);
       state = DiscoverFeedState(
         items: page,
         hasMore: page.length >= PaginationConstants.feedPageSize,
@@ -109,6 +118,7 @@ class DiscoverFeedNotifier extends Notifier<DiscoverFeedState> {
       if (!_isStillSignedIn(userId)) {
         return;
       }
+      _seedReactions(page);
 
       final known = state.items.map((item) => item.id).toSet();
       final fresh = page.where((item) => !known.contains(item.id)).toList();

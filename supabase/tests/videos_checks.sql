@@ -144,3 +144,206 @@ from public.videos
 where id = 'bbbbbbbb-0000-0000-0000-000000000001';
 
 rollback;
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('cccccccc-0000-0000-0000-000000000001', 'USER_A_ID', 'published',
+   'likeplay1', 'like test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', 'USER_A_ID', 'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true)
+  as after_like;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true)
+  as after_repeat;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', false)
+  as after_unlike;
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', false)
+  as after_second_unlike;
+
+rollback;
+
+
+select public.set_video_like('cccccccc-0000-0000-0000-000000000001', true);
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text,
+  true
+);
+
+select like_count as stranger_sees_count
+from public.videos
+where id = 'cccccccc-0000-0000-0000-000000000001';
+
+select count(*) as stranger_sees_likes from public.video_likes;
+
+
+
+select caption, like_count, liked_by_me
+from public.get_discover_feed(10)
+where id = 'cccccccc-0000-0000-0000-000000000001';
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('dddddddd-0000-0000-0000-000000000001',
+   'a2663f39-bf43-42d5-a024-96249181cf94', 'published',
+   'saveplay1', 'save test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', 'a2663f39-bf43-42d5-a024-96249181cf94',
+    'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select
+  public.set_video_save(v.id, true) as after_save,
+  public.set_video_save(v.id, true) as after_repeat,
+  public.set_video_save(v.id, false) as after_unsave,
+  public.set_video_save(v.id, false) as after_second_unsave
+from (select 'dddddddd-0000-0000-0000-000000000001'::uuid as id) v;
+
+rollback;
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('dddddddd-0000-0000-0000-000000000001',
+   'a2663f39-bf43-42d5-a024-96249181cf94', 'published',
+   'saveplay1', 'save test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', 'a2663f39-bf43-42d5-a024-96249181cf94',
+    'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_save('dddddddd-0000-0000-0000-000000000001', true);
+
+create temporary table owner_result as
+  select count(*) as owner_sees from public.video_saves;
+grant select on owner_result to authenticated;
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text,
+  true
+);
+
+select
+  (select owner_sees from owner_result) as owner_sees,
+  (select count(*) from public.video_saves) as stranger_sees;
+
+rollback;
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('dddddddd-0000-0000-0000-000000000001',
+   'a2663f39-bf43-42d5-a024-96249181cf94', 'published',
+   'saveplay1', 'save test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', 'a2663f39-bf43-42d5-a024-96249181cf94',
+    'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_save('dddddddd-0000-0000-0000-000000000001', true);
+
+select caption, liked_by_me, saved_by_me
+from public.get_discover_feed(10)
+where id = 'dddddddd-0000-0000-0000-000000000001';
+
+rollback;
+
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption, published_at)
+values
+  ('dddddddd-0000-0000-0000-000000000001',
+   'a2663f39-bf43-42d5-a024-96249181cf94', 'published',
+   'saveplay1', 'save test', now());
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', 'a2663f39-bf43-42d5-a024-96249181cf94',
+    'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_save('dddddddd-0000-0000-0000-000000000001', true);
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text,
+  true
+);
+
+select caption, saved_by_me
+from public.get_discover_feed(10)
+where id = 'dddddddd-0000-0000-0000-000000000001';
+
+rollback;
+
+
+
+begin;
+
+insert into public.videos
+  (id, user_id, status, mux_playback_id, caption)
+values
+  ('dddddddd-0000-0000-0000-000000000002',
+   'a2663f39-bf43-42d5-a024-96249181cf94', 'ready',
+   'saveplay2', 'not published');
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object(
+    'sub', 'a2663f39-bf43-42d5-a024-96249181cf94',
+    'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+select public.set_video_save('dddddddd-0000-0000-0000-000000000002', true);
+
+rollback;
+
+
+begin;
+set local role anon;
+select public.set_video_save('dddddddd-0000-0000-0000-000000000001', true);
+rollback;

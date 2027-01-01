@@ -73,4 +73,12 @@ void main() {
     expect(plain.likeCount, 0);
     expect(plain.likedByMe, isFalse);
   });
+
+    test('fromJson reads whether the viewer saved the video', () {
+    final saved = FeedItem.fromJson(_row()..['saved_by_me'] = true);
+    final plain = FeedItem.fromJson(_row());
+
+    expect(saved.savedByMe, isTrue);
+    expect(plain.savedByMe, isFalse);
+  });
 }

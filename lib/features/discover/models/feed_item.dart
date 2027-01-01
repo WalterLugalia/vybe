@@ -21,6 +21,7 @@ class FeedItem {
     this.avatarUrl,
     this.likeCount = 0,
     this.likedByMe = false,
+    this.savedByMe = false,
   });
 
   factory FeedItem.fromJson(Map<String, dynamic> json) {
@@ -37,6 +38,7 @@ class FeedItem {
       avatarUrl: json['avatar_url'] as String?,
       likeCount: (json['like_count'] as num?)?.toInt() ?? 0,
       likedByMe: (json['liked_by_me'] as bool?) ?? false,
+      savedByMe: (json['saved_by_me'] as bool?) ?? false,
     );
   }
 
@@ -52,6 +54,7 @@ class FeedItem {
   final String? avatarUrl;
   final int likeCount;
   final bool likedByMe;
+  final bool savedByMe;
 
   double? get aspectRatioValue => parseAspectRatio(aspectRatio);
 

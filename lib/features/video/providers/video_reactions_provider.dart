@@ -31,15 +31,22 @@ class VideoReactionsNotifier extends Notifier<VideoReactionsState> {
     return const VideoReactionsState();
   }
 
+  bool _isSignedIn(String userId) {
+    return ref.read(authProvider).user?.id == userId;
+  }
+
   void seed(List<FeedItem> items) {
     final next = {...state.reactions};
     for (final item in items) {
-      if (next[item.id]?.isLikeBusy ?? false) {
-        continue;
-      }
+      final current = next[item.id];
+      final likeBusy = current?.isLikeBusy ?? false;
+      final saveBusy = current?.isSaveBusy ?? false;
       next[item.id] = VideoReaction(
-        liked: item.likedByMe,
-        likeCount: item.likeCount,
+        liked: likeBusy ? current!.liked : item.likedByMe,
+        likeCount: likeBusy ? current!.likeCount : item.likeCount,
+        isLikeBusy: likeBusy,
+        saved: saveBusy ? current!.saved : item.savedByMe,
+        isSaveBusy: saveBusy,
       );
     }
     state = state.copyWith(reactions: next);
@@ -53,11 +60,11 @@ class VideoReactionsNotifier extends Notifier<VideoReactionsState> {
     }
 
     final wantLiked = !before.liked;
-    _put(
+    _update(
       videoId,
-      VideoReaction(
+      (current) => current.copyWith(
         liked: wantLiked,
-        likeCount: math.max(0, before.likeCount + (wantLiked ? 1 : -1)),
+        likeCount: math.max(0, current.likeCount + (wantLiked ? 1 : -1)),
         isLikeBusy: true,
       ),
     );
@@ -68,15 +75,68 @@ class VideoReactionsNotifier extends Notifier<VideoReactionsState> {
         videoId,
         liked: wantLiked,
       );
-      if (ref.read(authProvider).user?.id != userId) {
+      if (!_isSignedIn(userId)) {
         return;
       }
-      _put(videoId, VideoReaction(liked: wantLiked, likeCount: serverCount));
+      _update(
+        videoId,
+        (current) => current.copyWith(
+          liked: wantLiked,
+          likeCount: serverCount,
+          isLikeBusy: false,
+        ),
+      );
     } on AppException catch (error) {
-      if (ref.read(authProvider).user?.id != userId) {
+      if (!_isSignedIn(userId)) {
         return;
       }
-      _put(videoId, before);
+      _update(
+        videoId,
+        (current) => current.copyWith(
+          liked: before.liked,
+          likeCount: before.likeCount,
+          isLikeBusy: false,
+        ),
+      );
+      state = state.copyWith(error: error);
+    }
+  }
+
+  Future<void> toggleSave(String videoId) async {
+    final userId = ref.read(authProvider).user?.id;
+    final before = state.reactions[videoId];
+    if (userId == null || before == null || before.isSaveBusy) {
+      return;
+    }
+
+    final wantSaved = !before.saved;
+    _update(
+      videoId,
+      (current) => current.copyWith(saved: wantSaved, isSaveBusy: true),
+    );
+    state = state.copyWith(clearError: true);
+
+    try {
+      final serverSaved = await _repository.setSave(
+        videoId,
+        saved: wantSaved,
+      );
+      if (!_isSignedIn(userId)) {
+        return;
+      }
+      _update(
+        videoId,
+        (current) => current.copyWith(saved: serverSaved, isSaveBusy: false),
+      );
+    } on AppException catch (error) {
+      if (!_isSignedIn(userId)) {
+        return;
+      }
+      _update(
+        videoId,
+        (current) =>
+            current.copyWith(saved: before.saved, isSaveBusy: false),
+      );
       state = state.copyWith(error: error);
     }
   }
@@ -88,7 +148,16 @@ class VideoReactionsNotifier extends Notifier<VideoReactionsState> {
     state = state.copyWith(clearError: true);
   }
 
-  void _put(String videoId, VideoReaction reaction) {
-    state = state.copyWith(reactions: {...state.reactions, videoId: reaction});
+  void _update(
+    String videoId,
+    VideoReaction Function(VideoReaction current) change,
+  ) {
+    final current = state.reactions[videoId];
+    if (current == null) {
+      return;
+    }
+    state = state.copyWith(
+      reactions: {...state.reactions, videoId: change(current)},
+    );
   }
 }

@@ -16,17 +16,23 @@ const _authUser = AppUser(
   isEmailVerified: true,
 );
 
-FeedItem _item(String id, {bool liked = false, int count = 0}) {
+FeedItem _item(
+  String id, {
+  bool liked = false,
+  int count = 0,
+  bool saved = false,
+}) {
   return FeedItem(
     id: id,
     userId: 'creator-1',
     caption: 'Video $id',
     playbackId: 'play$id',
-    publishedAt: DateTime.utc(2026, 12, 31, 12),
+    publishedAt: DateTime.utc(2027, 1, 1, 12),
     username: 'maya_n',
     displayName: 'Maya N.',
     likeCount: count,
     likedByMe: liked,
+    savedByMe: saved,
   );
 }
 
@@ -57,6 +63,20 @@ class _FakeReactionRepository implements ReactionRepository {
       throw error;
     }
     return liked ? likedAnswer : unlikedAnswer;
+  }
+
+    Completer<void>? saveGate;
+  final List<(String, bool)> saveCalls = [];
+
+  @override
+  Future<bool> setSave(String videoId, {required bool saved}) async {
+    saveCalls.add((videoId, saved));
+    await saveGate?.future;
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+    return saved;
   }
 }
 
@@ -243,5 +263,118 @@ void main() {
     notifier.clearError();
 
     expect(container.read(videoReactionsProvider).error, isNull);
+  });
+
+    test('seeding stores whether the viewer saved each video', () {
+    final container = _containerFor(_FakeReactionRepository());
+
+    container.read(videoReactionsProvider.notifier).seed([
+      _item('a', saved: true),
+      _item('b'),
+    ]);
+
+    final reactions = container.read(videoReactionsProvider).reactions;
+    expect(reactions['a']?.saved, isTrue);
+    expect(reactions['b']?.saved, isFalse);
+  });
+
+  test('saving shows the bookmark at once and then takes the server answer',
+      () async {
+    final fake = _FakeReactionRepository()..saveGate = Completer<void>();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a')]);
+
+    final running = notifier.toggleSave('a');
+    await pumpEventQueue();
+
+    var reaction = container.read(videoReactionsProvider).reactions['a']!;
+    expect(reaction.saved, isTrue);
+    expect(reaction.isSaveBusy, isTrue);
+
+    fake.saveGate!.complete();
+    await running;
+
+    reaction = container.read(videoReactionsProvider).reactions['a']!;
+    expect(reaction.saved, isTrue);
+    expect(reaction.isSaveBusy, isFalse);
+    expect(fake.saveCalls, [('a', true)]);
+  });
+
+  test('unsaving removes the bookmark', () async {
+    final fake = _FakeReactionRepository();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a', saved: true)]);
+
+    await notifier.toggleSave('a');
+
+    expect(container.read(videoReactionsProvider).reactions['a']?.saved, isFalse);
+    expect(fake.saveCalls, [('a', false)]);
+  });
+
+  test('a failed save puts the bookmark back and stores the error', () async {
+    final fake = _FakeReactionRepository()..failure = const NetworkException();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a')]);
+
+    await notifier.toggleSave('a');
+
+    final state = container.read(videoReactionsProvider);
+    expect(state.reactions['a']?.saved, isFalse);
+    expect(state.reactions['a']?.isSaveBusy, isFalse);
+    expect(state.error, isA<NetworkException>());
+  });
+
+  test('a second tap is ignored while a save is running', () async {
+    final fake = _FakeReactionRepository()..saveGate = Completer<void>();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a')]);
+
+    final first = notifier.toggleSave('a');
+    await pumpEventQueue();
+    final second = notifier.toggleSave('a');
+    fake.saveGate!.complete();
+    await first;
+    await second;
+
+    expect(fake.saveCalls, hasLength(1));
+  });
+
+  test('a page that arrives mid-save does not undo the pending save',
+      () async {
+    final fake = _FakeReactionRepository()..saveGate = Completer<void>();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a')]);
+
+    final running = notifier.toggleSave('a');
+    await pumpEventQueue();
+    notifier.seed([_item('a')]);
+
+    final reaction = container.read(videoReactionsProvider).reactions['a']!;
+    expect(reaction.saved, isTrue);
+    expect(reaction.isSaveBusy, isTrue);
+
+    fake.saveGate!.complete();
+    await running;
+  });
+
+  test('likes and saves do not affect each other', () async {
+    final fake = _FakeReactionRepository();
+    final container = _containerFor(fake);
+    final notifier = container.read(videoReactionsProvider.notifier)
+      ..seed([_item('a', count: 2)]);
+
+    await notifier.toggleSave('a');
+    fake.failure = const ApiException();
+    await notifier.toggleLike('a');
+
+    final reaction = container.read(videoReactionsProvider).reactions['a']!;
+    expect(reaction.saved, isTrue);
+    expect(reaction.liked, isFalse);
+    expect(reaction.likeCount, 2);
   });
 }

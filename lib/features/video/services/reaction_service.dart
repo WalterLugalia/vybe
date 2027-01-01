@@ -16,4 +16,17 @@ class ReactionService {
       throw mapMediaError(error);
     }
   }
+
+
+    Future<bool> setSave({required String videoId, required bool saved}) async {
+    try {
+      final result = await _client.rpc(
+        'set_video_save',
+        params: {'p_video_id': videoId, 'p_saved': saved},
+      );
+      return result == true;
+    } catch (error) {
+      throw mapMediaError(error);
+    }
+  }
 }

@@ -137,7 +137,12 @@ class _ActionRail extends ConsumerWidget {
     final reaction = ref.watch(
           videoReactionsProvider.select((state) => state.reactions[item.id]),
         ) ??
-        VideoReaction(liked: item.likedByMe, likeCount: item.likeCount);
+        // VideoReaction(liked: item.likedByMe, likeCount: item.likeCount);
+        VideoReaction(
+          liked: item.likedByMe,
+          likeCount: item.likeCount,
+          saved: item.savedByMe,
+        );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -150,7 +155,12 @@ class _ActionRail extends ConsumerWidget {
         const SizedBox(height: 12),
         const _InactiveRailIcon(Icons.chat_bubble_outline_rounded),
         const SizedBox(height: 12),
-        const _InactiveRailIcon(Icons.bookmark_border_rounded),
+        // const _InactiveRailIcon(Icons.bookmark_border_rounded),
+         _SaveButton(
+          saved: reaction.saved,
+          onTap: () =>
+              ref.read(videoReactionsProvider.notifier).toggleSave(item.id),
+        ),
         const SizedBox(height: 12),
         const _InactiveRailIcon(Icons.north_east_rounded),
       ],
@@ -222,6 +232,37 @@ class _InactiveRailIcon extends StatelessWidget {
           width: 44,
           height: 44,
           child: Icon(icon, size: 28, color: AppColors.textPrimary),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({required this.saved, required this.onTap});
+
+  final bool saved;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: saved,
+      label: saved ? 'Remove from saved videos' : 'Save this video',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(
+            saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            size: 28,
+            color: saved ? AppColors.navActive : AppColors.textPrimary,
+          ),
         ),
       ),
     );
